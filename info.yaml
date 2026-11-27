@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        ""      tt_um_traffic_light
-  author:       ""      MANOUSOGIORGAKIS ASTERIOS, PETKARIS MILTIADIS, POURSANIDIS IOANNIS, NIKOLAOS SIKALIDIS, IOANNIS STAMPOULIS, TSAKPINIS CHRISTOS
-  discord:      ""      miltoklefths
-  description:  ""      Synchronous 2-way traffic light controller with pedestrian crossing, emergency all-red override, night flashing mode, and selectable prescaler.
+  title:        "tt_um_traffic_light"      
+  author:       "MANOUSOGIORGAKIS ASTERIOS, PETKARIS MILTIADIS, POURSANIDIS IOANNIS, NIKOLAOS SIKALIDIS, IOANNIS STAMPOULIS, TSAKPINIS CHRISTOS"      
+  discord:      "miltoklefths"    
+  description:  "Synchronous 2-way traffic light controller with pedestrian crossing, emergency all-red override, night flashing mode, and selectable prescaler."      
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     10000000       # Clock frequency in Hz (or 0 if not applicable)
 
