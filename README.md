@@ -1,42 +1,65 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# Traffic Light Controller (`tt_um_traffic_light`)
 
-- [Read the documentation for project](docs/info.md)
+- [Read the full project documentation](docs/info.md)
 
-## What is Tiny Tapeout?
+## Overview
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+This repository contains a **Traffic Light Controller** ASIC design developed for **Tiny Tapeout** (1×1 tile, SKY130A PDK). The core logic is implemented in Verilog (`src/project.v`) as a synchronous **7-state Moore Finite State Machine (FSM)** running at **10 MHz**, controlling a two-road intersection (Main Road and Side Road) with an integrated pedestrian crossing.
 
-To learn more and get started, visit https://tinytapeout.com.
+## Key Features
 
-## Set up your Verilog project
+- **7-State Synchronous Moore FSM** with dedicated all-red safety clearance phases between conflicting traffic flows.
+- **Pedestrian Crossing Support** with request latching (`ped_req` / `ped_latched`), ensuring pedestrian requests are remembered and served safely during the cycle.
+- **Emergency Override (`emergency`)** to immediately handle emergency conditions safely.
+- **Night Mode (`night_mode`)** for low-traffic / nighttime intersection operation.
+- **Main Road Extension (`ext_main`)** to extend the green phase on the main road when needed.
+- **Configurable Timing Prescaler (`speed_sel`)** allowing adjustable tick rates for both simulation and hardware demonstration.
+- **Real-Time Debug Outputs** exposing the current FSM state and latched pedestrian request status via the bidirectional pins.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+## FSM States
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+The controller transitions synchronously across seven states:
 
-## Enable GitHub actions to build the results page
+1. `S_MAIN_GREEN` – Main road green, side road and pedestrian red.
+2. `S_MAIN_YELLOW` – Main road yellow warning phase.
+3. `S_ALL_RED_1` – Safety clearance phase (all lights red) before switching to the side road.
+4. `S_SIDE_GREEN` – Side road green, main road and pedestrian red.
+5. `S_SIDE_YELLOW` – Side road yellow warning phase.
+6. `S_ALL_RED_2` – Safety clearance phase (all lights red) before returning to main or serving pedestrians.
+7. `S_PED_WALK` – Pedestrian crossing green phase (all vehicle lights red).
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+## Pinout
 
-## Resources
+| Pin | Direction | Signal | Description |
+| :--- | :---: | :--- | :--- |
+| `ui_in[0]` | Input | `ped_req` | Pedestrian crossing request |
+| `ui_in[1]` | Input | `emergency` | Emergency override |
+| `ui_in[2]` | Input | `night_mode` | Night mode enable |
+| `ui_in[4:3]` | Input | `speed_sel[1:0]` | Configurable tick prescaler selection |
+| `ui_in[5]` | Input | `ext_main` | Extend main road green phase |
+| `ui_in[7:6]` | Input | — | Unused |
+| `uo_out[0]` | Output | `main_red` | Main road Red LED |
+| `uo_out[1]` | Output | `main_yellow` | Main road Yellow LED |
+| `uo_out[2]` | Output | `main_green` | Main road Green LED |
+| `uo_out[3]` | Output | `side_red` | Side road Red LED |
+| `uo_out[4]` | Output | `side_yellow` | Side road Yellow LED |
+| `uo_out[5]` | Output | `side_green` | Side road Green LED |
+| `uo_out[6]` | Output | `ped_green` | Pedestrian Walk (Green) LED |
+| `uo_out[7]` | Output | `ped_red` | Pedestrian Don't Walk (Red) LED |
+| `uio[2:0]` | Bidir (Out) | `state[2:0]` | Current FSM state (debug output) |
+| `uio[3]` | Bidir (Out) | `ped_latched` | Latched pedestrian request indicator |
+| `uio[7:4]` | Bidir | — | Unused |
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+## Verification & ASIC Flow
 
-## What next?
+- **Functional Verification:** Verified using a **Cocotb** testbench (`test/`) covering four key scenarios: system reset behavior, pedestrian request latching and walk cycle, emergency override handling, and tick prescaler timing for both RTL and gate-level simulations.
+- **Automated Build:** GitHub Actions automatically runs RTL/gate-level tests, documentation checks, and ASIC GDSII hardening via the Tiny Tapeout / LibreLane flow.
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+## Repository Structure
+
+- `src/project.v` – Top-level Verilog module (`tt_um_traffic_light`) and FSM implementation.
+- `info.yaml` – Tiny Tapeout project metadata and pinout configuration.
+- `docs/info.md` – Detailed design specification and testing guide.
+- `test/` – Cocotb verification testbench and simulation setup.
